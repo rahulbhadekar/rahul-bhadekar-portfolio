@@ -2,7 +2,7 @@ name: Deploy Portfolio to Cloudflare
 on:
   push:
     branches:
-      - premium-portfolio-v2
+      - main
   workflow_dispatch:
 permissions:
   contents: read
