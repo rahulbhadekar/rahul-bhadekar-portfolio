@@ -1,0 +1,65 @@
+name: Deploy Portfolio to Cloudflare
+on:
+  push:
+    branches:
+      - premium-portfolio-v2
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: portfolio-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    name: Build and Deploy Portfolio
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v5
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24.13.1'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Security audit
+        run: npm audit --audit-level=high
+      - name: Build production portfolio
+        run: npm run build
+      - name: Validate Cloudflare configuration
+        run: npx --no-install wrangler deploy --dry-run --config wrangler.jsonc
+      - name: Deploy to Cloudflare Workers
+        run: npx --no-install wrangler deploy --config wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '743b5fa358be8ba10d0439e854e3e4ce'
+      - name: Verify live portfolio
+        run: |
+          node --input-type=module <<'JS'
+          const site = "https://portfolio.rahulbhadekar.workers.dev/";
+          for (let attempt = 1; attempt <= 6; attempt++) {
+            try {
+              const home = await fetch(site, {
+                signal: AbortSignal.timeout(30000)
+              });
+              const html = await home.text();
+              if (!home.ok || !html.includes('rel="canonical" href="' + site + '"')) {
+                throw new Error("Homepage verification failed");
+              }
+              const pdf = await fetch(site + "Rahul_Bhadekar_Resume.pdf");
+              const bytes = Buffer.from(await pdf.arrayBuffer());
+              if (!pdf.ok || bytes.subarray(0, 5).toString() !== "%PDF-") {
+                throw new Error("Resume verification failed");
+              }
+              console.log("PASS: Live portfolio verified");
+              console.log("PASS: Resume download verified");
+              console.log("Production URL:", site);
+              break;
+            } catch (error) {
+              if (attempt === 6) throw error;
+              await new Promise(resolve => setTimeout(resolve, 10000));
+            }
+          }
+          JS
