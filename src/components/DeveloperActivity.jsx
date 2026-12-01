@@ -665,7 +665,7 @@ function validLeetCodeStats(data) {
 }
 
 // LEETCODE RELIABILITY V4
-const LEETCODE_SNAPSHOT = {"total":164,"easy":54,"medium":83,"hard":27,"asOf":"2026-12-01","source":"leetcode"};
+const LEETCODE_SNAPSHOT = {"total":164,"easy":53,"medium":84,"hard":27,"asOf":"2026-12-01","source":"leetcode"};
 function useLeetCodeStats(enabled) {
   const [data, setData] = useState(
     LEETCODE_SNAPSHOT
