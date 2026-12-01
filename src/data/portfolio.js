@@ -7,15 +7,13 @@
 export const profile = {
   name: "Rahul Bhadekar",
   initials: "RB",
-  role: "Software Developer",
-  roleAccent: "Java | Spring Boot | Full Stack",
+  role: "AI Engineer",
+  roleAccent: "Python | Generative AI | LLMs",
   location: "Pune, Maharashtra, India",
   yearsExperience: "Project & Internship Experience",
   devopsYears: null,
-
   intro:
-    "Software Developer focused on Java, Spring Boot, REST APIs, React, and database-driven applications. Passionate about building reliable software solutions and solving real-world problems through technology.",
-
+    "Building intelligent applications by combining artificial intelligence, Python, backend engineering, and modern software development. Passionate about Generative AI, LLM-powered applications, and solving real-world problems through intelligent systems.",
   resumeFile: "/Rahul_Bhadekar_Resume.pdf",
 };
 
@@ -48,12 +46,34 @@ export const coreStack = [
 ];
 
 export const navLinks = [
-  { id: "about", label: "About" },
-  { id: "experience", label: "Experience" },
-  { id: "projects", label: "Projects" },
-  { id: "skills", label: "Skills" },
-  { id: "education", label: "Education" },
-  { id: "contact", label: "Contact" },
+  {
+    "id": "about",
+    "label": "About"
+  },
+  {
+    "id": "experience",
+    "label": "Experience"
+  },
+  {
+    "id": "projects",
+    "label": "Projects"
+  },
+  {
+    "id": "skills",
+    "label": "Skills"
+  },
+  {
+    "id": "activity",
+    "label": "Activity"
+  },
+  {
+    "id": "education",
+    "label": "Education"
+  },
+  {
+    "id": "contact",
+    "label": "Contact"
+  }
 ];
 
 // ---------------------------------------------------------------------------
@@ -62,52 +82,72 @@ export const navLinks = [
 
 export const about = {
   paragraphs: [
-    "I'm a Computer Science and Engineering graduate from LNCT&S, Bhopal, passionate about software development, backend engineering, and problem-solving.",
-
-    "My primary focus is Java backend development using Spring Boot, Hibernate, REST APIs, and SQL. I also work with React.js and modern frontend technologies to build full-stack applications. I enjoy developing practical projects, writing maintainable code, and continuously improving my technical skills.",
+    "I build software with intelligence at its core. My interests lie at the intersection of Artificial Intelligence, Python, and modern software engineering, with a focus on creating intelligent and practical applications.",
+    "I enjoy working with Generative AI, large language models, prompt engineering, and AI-powered application development. My projects combine AI integration with backend systems and responsive web interfaces to address real-world challenges.",
+    "Alongside my AI-focused journey, I bring experience in full stack development using Python, Django, React, Java, Spring Boot, and relational databases. I believe in continuous learning, clean architecture, and building technology that creates meaningful value.",
   ],
-
-  motto: "Think. Code. Build. Learn. Repeat.",
-
+  motto: "Think. Engineer. Innovate. Repeat.",
   glance: [
-    { label: "Location", value: "Pune, Maharashtra" },
-    { label: "Current Focus", value: "Software Development" },
-    { label: "Primary Language", value: "Java" },
-    { label: "Backend", value: "Spring Boot & Hibernate" },
-    { label: "Database", value: "MySQL & PostgreSQL" },
-    { label: "Education", value: "B.Tech CSE, 2026" },
+    {
+      label: "Professional Focus",
+      value: "AI Engineering",
+      highlight: true,
+    },
+    {
+      label: "Primary Language",
+      value: "Python",
+      highlight: true,
+    },
+    {
+      label: "AI Focus",
+      value: "Generative AI & LLMs",
+    },
+    {
+      label: "Backend",
+      value: "Django & REST APIs",
+    },
+    {
+      label: "Full Stack",
+      value: "React, Java & Spring Boot",
+    },
+    {
+      label: "Databases",
+      value: "PostgreSQL & MySQL",
+    },
+    {
+      label: "Location",
+      value: "Pune, Maharashtra, India",
+    },
+    {
+      label: "Mindset",
+      value: "Continuous Learning",
+    },
   ],
-
-  stats: [
-    { value: 2, suffix: "", label: "Internship Experiences" },
-    { value: 3, suffix: "", label: "Featured Projects" },
-    { value: 2, suffix: "", label: "Academic Qualifications" },
-  ],
-
+  stats: [],
   focusAreas: [
     {
-      title: "Java Backend Development",
+      title: "Artificial Intelligence",
       color: "accent",
       icon: "pipeline",
-      text: "Developing backend applications using Java, Spring Boot, Spring Data JPA, Hibernate, and REST APIs with a structured application architecture.",
+      text: "Exploring Generative AI, large language models, prompt engineering, and intelligent software solutions.",
+    },
+    {
+      title: "Python Engineering",
+      color: "blue",
+      icon: "container",
+      text: "Building Python applications, backend services, APIs, and practical software solutions.",
+    },
+    {
+      title: "Intelligent Applications",
+      color: "amber",
+      icon: "monitor",
+      text: "Integrating AI capabilities with modern applications to solve real-world problems.",
     },
     {
       title: "Full Stack Development",
-      color: "blue",
-      icon: "container",
-      text: "Building responsive user interfaces using React.js, JavaScript, HTML, and CSS, and integrating them with backend services.",
-    },
-    {
-      title: "Database Management",
-      color: "amber",
-      icon: "cloud",
-      text: "Working with MySQL and PostgreSQL, database design, SQL queries, relationships, joins, and application data persistence.",
-    },
-    {
-      title: "Development Tools",
       color: "coral",
-      icon: "monitor",
-      text: "Using Git, GitHub, Maven, Postman, and IntelliJ IDEA for version control, application development, API testing, and debugging.",
+      icon: "cloud",
+      text: "Developing web applications using Django, React, Java, Spring Boot, and relational databases.",
     },
   ],
 };
@@ -122,7 +162,7 @@ export const experience = [
     company: "OctaNet Services Pvt. Ltd.",
     role: "Frontend Development Intern",
     location: null,
-    period: "August 2024 – September 2024",
+    period: "August 2024 - September 2024",
     color: "amber",
 
     points: [
@@ -142,7 +182,7 @@ export const experience = [
     company: "IBM SkillsBuild (CSRBOX)",
     role: "Front-End Web Development Intern",
     location: null,
-    period: "June 2024 – August 2024",
+    period: "June 2024 - August 2024",
     color: "coral",
 
     points: [
@@ -235,72 +275,177 @@ export const skills = [
 
 export const projects = [
   {
-    title: "GoTrip – Travel Booking Application",
-
-    category: "Full Stack",
-
-    art: "travel",
-
+    id: "rahultechnotes",
+    title: "RahulTechNotes",
+    subtitle: "AI-Powered Learning Platform",
+    category: "Artificial Intelligence",
+    art: "ai-learning",
+    featured: true,
+    color: "#22d3ee",
     description:
-      "Developed a travel booking application with a Java Spring Boot backend, MySQL database, and JWT-based authentication. Implemented REST APIs and frontend integration using HTML, CSS, and JavaScript.",
-
-    tech: [
-      "Java",
-      "Spring Boot",
-      "Spring Data JPA",
-      "MySQL",
-      "JWT",
-      "HTML",
-      "CSS",
-      "JavaScript",
+      "An AI-powered learning platform designed to transform traditional studying into an intelligent and interactive experience. It combines digital learning resources, document intelligence, and AI assistance within a modern full stack application.",
+    features: [
+      "AI-powered PDF study assistant",
+      "Intelligent document summarization",
+      "Interactive AI question answering",
+      "User authentication and learning workspace",
+      "Responsive learning experience",
     ],
-
-    github: null,
-    live: null,
-  },
-
-  {
-    title: "ClickStore – E-Commerce Application",
-
-    category: "Full Stack",
-
-    art: "ecommerce",
-
-    description:
-      "Building a full-stack e-commerce application using React, Java Spring Boot, and PostgreSQL. The project focuses on product management, customer authentication, shopping cart, inventory, and order management.",
-
     tech: [
+      "Python",
+      "Django",
+      "Django REST Framework",
       "React.js",
+      "Generative AI",
+      "REST APIs",
+    ],
+    github: "https://github.com/rahulbhadekar/RahulTechNotes",
+    live: "https://rahultechnotes.pages.dev",
+    repositories: [],
+  },
+  {
+    id: "hiresmart",
+    title: "HireSmart",
+    subtitle: "AI-Powered Recruitment Platform",
+    category: "Artificial Intelligence",
+    art: "ai-recruitment",
+    featured: true,
+    color: "#a78bfa",
+    description:
+      "An intelligent recruitment platform that connects candidates and recruiters through AI-assisted resume analysis, personalized job recommendations, skill-gap identification, and candidate matching. Built to simplify the recruitment experience.",
+    features: [
+      "AI resume analysis",
+      "Intelligent candidate matching",
+      "Skill gap identification",
+      "Personalized job recommendations",
+      "Candidate and recruiter dashboards",
+      "Job search and application management",
+    ],
+    tech: [
+      "Python",
+      "Django",
+      "Django REST Framework",
+      "React.js",
+      "AI APIs",
+      "REST APIs",
+    ],
+    github: "https://github.com/rahulbhadekar/HireSmart",
+    live: "https://hiresmart-careers.netlify.app/",
+    repositories: [],
+  },
+  {
+    id: "clickstore",
+    title: "ClickStore",
+    subtitle: "Full Stack E-commerce Platform",
+    category: "Full Stack",
+    art: "ecommerce",
+    featured: false,
+    color: "#34d399",
+    description:
+      "A modern full stack e-commerce application combining a responsive shopping interface with Spring Boot backend services, secure authentication, product management, and relational database integration.",
+    features: [
+      "Product catalog and management",
+      "Secure authentication",
+      "REST API architecture",
+      "Bulk product import",
+      "Automated product image uploads",
+    ],
+    tech: [
       "Java",
       "Spring Boot",
+      "React.js",
       "PostgreSQL",
       "Spring Security",
       "REST APIs",
     ],
-
     github: null,
     live: null,
+    repositories: [{"label":"Frontend","url":"https://github.com/rahulbhadekar/ClickStore-Frontend"},{"label":"Backend","url":"https://github.com/rahulbhadekar/ClickStore-Backend"}],
   },
-
   {
-    title: "Revitalize – Waste Management Website",
-
-    category: "Frontend",
-
-    art: "environment",
-
+    id: "gotrip",
+    title: "GoTrip",
+    subtitle: "Full Stack Travel Platform",
+    category: "Full Stack",
+    art: "travel",
+    featured: false,
+    color: "#60a5fa",
     description:
-      "Developed a frontend waste management website designed to promote waste management awareness and provide a user-friendly web experience with Firebase integration.",
-
-    tech: [
-      "HTML",
-      "CSS",
-      "JavaScript",
-      "Firebase",
+      "A full stack travel management application designed to provide an organized digital travel experience through responsive web interfaces, backend services, secure authentication, and structured data management.",
+    features: [
+      "Travel management interface",
+      "JWT-based authentication",
+      "Backend service integration",
+      "Relational database management",
     ],
-
-    github: null,
+    tech: [
+      "Java",
+      "Spring Boot",
+      "MySQL",
+      "JWT",
+      "HTML5",
+      "CSS3",
+      "JavaScript",
+    ],
+    github: "https://github.com/rahulbhadekar/Go-Trip-Full-Stack",
     live: null,
+    repositories: [],
+  },
+  {
+    id: "jervis-ai",
+    title: "Jarvis AI",
+    subtitle: "Generative AI Chat Assistant",
+    category: "Artificial Intelligence",
+    art: "ai-assistant",
+    featured: false,
+    color: "#818cf8",
+    description:
+      "An interactive conversational AI assistant that integrates Gemini AI to generate intelligent responses to user queries. It combines a responsive chat interface with generative AI capabilities to provide a natural conversational experience.",
+    features: [
+      "Gemini AI API integration",
+      "Conversational AI interface",
+      "AI-generated responses",
+      "Interactive chat experience",
+    ],
+    tech: [
+      "Gemini API",
+      "Generative AI",
+      "JavaScript",
+      "HTML5",
+      "CSS3",
+    ],
+    github: "https://github.com/rahulbhadekar/jarvis-Ai",
+    live: null,
+    repositories: [],
+  },
+  {
+    id: "revitalize",
+    title: "Revitalize",
+    subtitle: "Full Stack Waste Management System",
+    category: "Full Stack",
+    art: "environment",
+    featured: false,
+    color: "#4ade80",
+    description:
+      "A full stack MERN waste management platform focused on environmental sustainability. It helps users categorize waste and discover nearby recycling centers through a responsive interface, REST APIs, and database integration.",
+    features: [
+      "Waste categorization",
+      "Recycling center discovery",
+      "Full stack MERN architecture",
+      "REST API integration",
+      "Responsive user interface",
+    ],
+    tech: [
+      "MongoDB",
+      "Express.js",
+      "React.js",
+      "Node.js",
+      "Tailwind CSS",
+      "REST APIs",
+    ],
+    github: "https://github.com/rahulbhadekar/revitalize---waste-management-system",
+    live: null,
+    repositories: [],
   },
 ];
 
@@ -310,20 +455,13 @@ export const projects = [
 
 export const education = [
   {
-    degree: "B.Tech in Computer Science & Engineering – 7.5 CGPA",
-
-    institution:
-      "Lakshmi Narain College of Technology & Science (LNCT&S), Bhopal – RGPV",
-
+    degree: "B.Tech in Computer Science & Engineering - 7.5 CGPA",
+    institution: "Lakshmi Narain College of Technology & Science (LNCT&S), Bhopal - RGPV",
     year: "2026",
   },
-
   {
-    degree: "Diploma in Computer Science & Engineering – 7.5 CGPA",
-
-    institution:
-      "SV Polytechnic College, Bhopal",
-
+    degree: "Diploma in Computer Science & Engineering - 7.5 CGPA",
+    institution: "SV Polytechnic College, Bhopal",
     year: "2023",
   },
 ];
@@ -335,42 +473,27 @@ export const education = [
 
 export const certifications = [
   {
-    name: "Java Programming Training",
-
-    short: "Java Programming",
-
-    issuer: "SCA Coaching, Bhopal",
-
-    url: null,
+    "name": "Python Essentials 1",
+    "short": "Python Essentials",
+    "issuer": "Cisco Networking Academy - Certificate & Digital Badge",
+    "url": null
   },
-
   {
-    name: "Java Programming",
-
-    short: "Java",
-
-    issuer: "Infosys Springboard – Course Completed",
-
-    url: null,
+    "name": "Artificial Intelligence Fundamentals",
+    "short": "AI Fundamentals",
+    "issuer": "IBM SkillsBuild - Digital Badge",
+    "url": null
   },
-
   {
-    name: "Java & Spring Boot Development",
-
-    short: "Java & Spring Boot",
-
-    issuer: "Udemy – Course Completed",
-
-    url: null,
+    "name": "Java Programming",
+    "short": "Java",
+    "issuer": "Infosys Springboard - Course Completed",
+    "url": null
   },
-
   {
-    name: "AWS Cloud & AI Learning",
-
-    short: "AWS Cloud & AI",
-
-    issuer: "AWS Skill Builder – Learning Completed",
-
-    url: null,
-  },
+    "name": "AWS Cloud & AI Learning",
+    "short": "AWS Cloud & AI",
+    "issuer": "AWS Skill Builder - Learning Completed",
+    "url": null
+  }
 ];

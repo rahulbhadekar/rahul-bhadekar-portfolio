@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useRef, useState } from "react";
-import { AnimatePresence, m } from "framer-motion";
+import { AnimatePresence, m, useInView, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   AtSign,
@@ -123,7 +123,7 @@ function Field({ id, label, error, describedBy, multiline = false, fill = false,
         required
         aria-invalid={error || undefined}
         aria-describedby={error ? describedBy : undefined}
-        className={`${fieldClass} ${error ? "border-coral" : "border-line"} ${multiline ? "min-h-36 resize-y" : ""} ${fill ? "grow" : ""}`}
+        className={`ct-field ${fieldClass} ${error ? "border-coral" : "border-line"} ${multiline ? "min-h-36 resize-y" : ""} ${fill ? "grow" : ""}`}
         {...props}
       />
     </div>
@@ -150,7 +150,118 @@ function CopyButton({ copied, label, onCopy }) {
   );
 }
 
+
+function ContactArtwork({ type }) {
+  return (
+    <div className="ct-art" aria-hidden="true">
+      <svg
+        viewBox="0 0 260 180"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {type === "message" ? (
+          <>
+            <rect
+              x="65" y="28"
+              width="155" height="100"
+              rx="12"
+            />
+            <path d="M65 40L142 94L220 40" />
+            <path d="M65 128L118 76M220 128L169 76" />
+            <path
+              d="M10 150H70L100 165H250"
+              className="ct-signal"
+            />
+            <path
+              d="M15 80H40V25H85"
+              className="ct-signal"
+            />
+            <circle cx="40" cy="25" r="4"
+              className="ct-node" />
+            <circle cx="100" cy="165" r="4"
+              className="ct-node" />
+          </>
+        ) : (
+          <>
+            <path
+              d="M25 30H100V85H180V150H240"
+              className="ct-signal"
+            />
+            <path
+              d="M25 150H80V85H150V30H240"
+              className="ct-signal"
+            />
+            {[
+              [25,30],
+              [100,85],
+              [180,150],
+              [25,150],
+              [150,30],
+              [240,150]
+            ].map(([x,y],i) => (
+              <g key={i}>
+                <circle
+                  cx={x} cy={y} r="8"
+                  opacity=".5"
+                />
+                <circle
+                  cx={x} cy={y} r="3"
+                  className="ct-node"
+                  style={{
+                    animationDelay: i * .4 + "s"
+                  }}
+                />
+              </g>
+            ))}
+          </>
+        )}
+      </svg>
+    </div>
+  );
+}
+function moveContactLight(event) {
+  if (
+    event.pointerType !== "mouse" ||
+    window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches
+  ) return;
+  const element = event.currentTarget;
+  const rect = element.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  element.style.setProperty(
+    "--ct-x",
+    (event.clientX - rect.left) /
+    rect.width * 100 + "%"
+  );
+  element.style.setProperty(
+    "--ct-y",
+    (event.clientY - rect.top) /
+    rect.height * 100 + "%"
+  );
+}
+function resetContactLight(event) {
+  event.currentTarget.style.setProperty(
+    "--ct-x", "50%"
+  );
+  event.currentTarget.style.setProperty(
+    "--ct-y", "30%"
+  );
+}
+
+const contactStyles = "\n/* PREMIUM CONTACT MOTION V1 */\n.ct-panel {\n  --ct-x: 50%;\n  --ct-y: 30%;\n  --ct-color: #22d3ee;\n  position: relative;\n  isolation: isolate;\n  overflow: hidden;\n  background:\n    radial-gradient(\n      350px circle at var(--ct-x) var(--ct-y),\n      color-mix(\n        in srgb,\n        var(--ct-color) 12%,\n        transparent\n      ),\n      transparent 75%\n    ),\n    linear-gradient(\n      125deg,\n      color-mix(\n        in srgb,\n        var(--ct-color) 7%,\n        var(--c-surface)\n      ),\n      var(--c-surface)\n    );\n  transition:\n    border-color .35s,\n    box-shadow .35s;\n}\n.ct-social-panel {\n  --ct-color: #60a5fa;\n}\n.ct-panel:hover,\n.ct-panel:focus-within {\n  border-color: color-mix(\n    in srgb,\n    var(--ct-color) 50%,\n    var(--c-line)\n  );\n  box-shadow: 0 20px 45px -28px\n    color-mix(\n      in srgb,\n      var(--ct-color) 30%,\n      transparent\n    );\n}\n.ct-art {\n  position: absolute;\n  right: -16px;\n  bottom: -12px;\n  width: min(55%, 290px);\n  color: var(--ct-color);\n  opacity: .15;\n  z-index: -1;\n  pointer-events: none;\n  transition: opacity .35s;\n}\n.ct-art svg {\n  display: block;\n  width: 100%;\n  height: auto;\n}\n.ct-panel:hover .ct-art {\n  opacity: .25;\n}\n.ct-signal {\n  stroke-dasharray: 5 13;\n  animation: ct-data-flow 3s linear infinite;\n}\n.ct-node {\n  fill: currentColor;\n  animation: ct-node-pulse 2.8s ease-in-out infinite;\n}\n.ct-root[data-active=\"false\"] .ct-art * {\n  animation-play-state: paused;\n}\n/* Form fields: preserve existing dimensions */\n.ct-field {\n  transition:\n    border-color .25s,\n    box-shadow .25s,\n    background-color .25s;\n}\n.ct-field:hover:not([aria-invalid=\"true\"]) {\n  border-color: color-mix(\n    in srgb,\n    var(--ct-color) 45%,\n    var(--c-line)\n  );\n}\n.ct-field:focus:not([aria-invalid=\"true\"]) {\n  border-color: var(--c-accent);\n  box-shadow: 0 0 0 3px\n    color-mix(\n      in srgb,\n      var(--ct-color) 10%,\n      transparent\n    );\n}\n/* Individual social-channel colors */\n.ct-channel {\n  --channel-color: #22d3ee;\n  transition:\n    transform .3s,\n    border-color .3s,\n    box-shadow .3s;\n}\n.ct-channel[data-channel=\"linkedin\"] {\n  --channel-color: #60a5fa;\n}\n.ct-channel[data-channel=\"phone\"] {\n  --channel-color: #fbbf24;\n}\n.ct-channel[data-channel=\"github\"] {\n  --channel-color: #f472b6;\n}\n.ct-channel:hover,\n.ct-channel:focus-within {\n  border-color: color-mix(\n    in srgb,\n    var(--channel-color) 55%,\n    var(--c-line)\n  );\n  box-shadow: 0 8px 25px -15px\n    color-mix(\n      in srgb,\n      var(--channel-color) 35%,\n      transparent\n    );\n}\n.ct-channel > span:first-child {\n  transition:\n    transform .3s,\n    box-shadow .3s;\n}\n.ct-channel:hover > span:first-child {\n  transform: scale(1.08);\n  box-shadow: 0 0 18px\n    color-mix(\n      in srgb,\n      var(--channel-color) 18%,\n      transparent\n    );\n}\n.ct-channel button,\n.ct-channel a {\n  transition:\n    transform .25s,\n    color .25s,\n    border-color .25s;\n}\n.ct-channel button:hover,\n.ct-channel a:hover {\n  transform: translateY(-2px);\n  border-color: var(--channel-color);\n}\n/* Preserve existing button placement */\n.ct-whatsapp:hover {\n  border-color: #34d399;\n  box-shadow: 0 7px 24px #10b98115;\n}\n.ct-whatsapp svg {\n  color: var(--c-emerald, #10b981);\n}\n.ct-resume:hover {\n  box-shadow: 0 7px 24px\n    color-mix(\n      in srgb,\n      var(--ct-color) 15%,\n      transparent\n    );\n}\n.ct-panel button:focus-visible,\n.ct-panel a:focus-visible {\n  outline: 2px solid var(--c-accent);\n  outline-offset: 3px;\n}\n@keyframes ct-data-flow {\n  to { stroke-dashoffset: -72; }\n}\n@keyframes ct-node-pulse {\n  0%,100% { opacity: .3; }\n  50% { opacity: 1; }\n}\n@media (hover: hover) and (pointer: fine) {\n  .ct-channel:hover {\n    transform: translateX(3px);\n  }\n}\n@media (max-width: 767px) {\n  .ct-art {\n    width: 45%;\n    opacity: .09;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .ct-root *,\n  .ct-root *::before,\n  .ct-root *::after {\n    animation: none !important;\n    transition: none !important;\n  }\n  .ct-channel:hover,\n  .ct-channel:hover > span:first-child,\n  .ct-channel button:hover,\n  .ct-channel a:hover {\n    transform: none;\n  }\n}\n\n/* FINAL CONTACT POLISH V3 */\n.ct-panel::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  z-index: -1;\n  background-image:\n    linear-gradient(\n      var(--ct-color) 1px,\n      transparent 1px\n    ),\n    linear-gradient(\n      90deg,\n      var(--ct-color) 1px,\n      transparent 1px\n    );\n  background-size: 34px 34px;\n  opacity: .045;\n  mask-image: radial-gradient(\n    ellipse at bottom right,\n    black,\n    transparent 75%\n  );\n}\n.ct-panel:hover::before {\n  opacity: .08;\n}\n.ct-panel::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  z-index: 2;\n  background: linear-gradient(\n    115deg,\n    transparent 35%,\n    rgba(255,255,255,.035) 50%,\n    transparent 65%\n  );\n  transform: translateX(-140%);\n}\n.ct-panel:hover::after {\n  animation: ct-reflection 1.6s ease-out;\n}\n.ct-art {\n  opacity: .20;\n}\n.ct-panel:hover .ct-art {\n  opacity: .30;\n}\n.ct-signal {\n  animation-duration: 2.4s;\n  stroke-width: 1.8;\n}\n.ct-availability {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  margin-top: 5px;\n  color: var(--c-emerald);\n  font-family: monospace;\n  font-size: 10px;\n  font-weight: 600;\n}\n.ct-availability-dot {\n  position: relative;\n  width: 7px;\n  height: 7px;\n  flex-shrink: 0;\n  border-radius: 50%;\n  background: var(--c-emerald);\n}\n.ct-availability-dot::after {\n  content: \"\";\n  position: absolute;\n  inset: -3px;\n  border: 1px solid var(--c-emerald);\n  border-radius: 50%;\n  animation: ct-available-pulse\n    2.5s ease-out infinite;\n}\n.ct-root[data-active=\"false\"]\n.ct-availability-dot::after {\n  animation-play-state: paused;\n}\n.ct-whatsapp {\n  transition:\n    transform .25s,\n    border-color .25s,\n    box-shadow .25s,\n    background-color .25s;\n}\n.ct-whatsapp:hover {\n  background-color: color-mix(\n    in srgb,\n    #10b981 10%,\n    var(--c-surface)\n  );\n}\n.ct-whatsapp svg,\n.ct-resume svg {\n  transition: transform .3s;\n}\n.ct-whatsapp:hover svg {\n  transform: rotate(-8deg) scale(1.12);\n}\n.ct-channel:hover > span:first-child {\n  color: color-mix(\n    in srgb,\n    var(--channel-color) 65%,\n    var(--c-ink)\n  );\n}\n.ct-field:focus:not([aria-invalid=\"true\"]) {\n  box-shadow:\n    0 0 0 3px\n    color-mix(\n      in srgb,\n      var(--ct-color) 10%,\n      transparent\n    ),\n    0 0 22px\n    color-mix(\n      in srgb,\n      var(--ct-color) 5%,\n      transparent\n    );\n}\n@keyframes ct-reflection {\n  to {\n    transform: translateX(140%);\n  }\n}\n@keyframes ct-available-pulse {\n  0% {\n    transform: scale(.8);\n    opacity: .8;\n  }\n  100% {\n    transform: scale(2);\n    opacity: 0;\n  }\n}\n@media (max-width: 767px) {\n  .ct-art {\n    opacity: .10;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .ct-panel::after,\n  .ct-availability-dot::after {\n    animation: none !important;\n  }\n  .ct-whatsapp:hover svg,\n  .ct-resume:hover svg {\n    transform: none;\n  }\n}\n";
+
 export default function Contact() {
+  const contactRootRef = useRef(null);
+  const reduceContactMotion = useReducedMotion();
+  const contactVisible = useInView(
+    contactRootRef,
+    { once: false, amount: "some" }
+  );
+
   const uid = useId();
   const ids = { name: `${uid}-name`, email: `${uid}-email`, message: `${uid}-message`, status: `${uid}-status` };
   const formRef = useRef(null);
@@ -196,14 +307,48 @@ export default function Contact() {
     setStatus({ tone: "success", text: `Opening your email app… If nothing happens, write to ${contact.email}.` });
   };
 
-  const sendWhatsApp = () => {
-    if (!check(["message"])) return;
-    const from = [values.name.trim(), values.email.trim()].filter(Boolean).join(", ");
-    const text = from ? `${values.message.trim()}\n\nFrom: ${from}` : values.message.trim();
-    window.open(`https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-    setStatus({ tone: "success", text: "Opening WhatsApp in a new tab…" });
-  };
 
+  // WHATSAPP DIRECT CONNECT V2
+  const rawWhatsApp = String(
+    contact.whatsapp || contact.phone || ""
+  ).replace(/\D/g, "");
+  const whatsappNumber =
+    rawWhatsApp.length === 10
+      ? "91" + rawWhatsApp
+      : rawWhatsApp;
+  const sendWhatsApp = () => {
+    if (!/^\d{7,15}$/.test(whatsappNumber)) {
+      setStatus({
+        tone: "error",
+        text: "WhatsApp contact is unavailable."
+      });
+      return;
+    }
+    const name = values.name.trim();
+    const email = values.email.trim();
+    const message = values.message.trim();
+    const text = [
+      "Hi Rahul,",
+      message ||
+        "I came across your portfolio and would like to connect with you regarding an opportunity.",
+      name ? "Name: " + name : "",
+      email ? "Email: " + email : ""
+    ].filter(Boolean).join("\n\n");
+    const url =
+      "https://wa.me/" +
+      whatsappNumber +
+      "?text=" +
+      encodeURIComponent(text);
+    window.open(
+      url,
+      "_blank",
+      "noopener,noreferrer"
+    );
+    setStatus({
+      tone: "success",
+      text: "Opening WhatsApp. Please send your message from the chat."
+    });
+  };
   const copyChannel = async (item) => {
     clearTimeout(copyTimer.current);
     try {
@@ -229,9 +374,14 @@ export default function Contact() {
   title="Let's connect and"
   accent="build together"
   accentClass="text-accent"
-  intro="Have a software development opportunity, project idea, or question? I'm always interested in Java, Spring Boot, backend development, REST APIs, and full-stack application development. Feel free to reach out. I'd be happy to connect!"
+  intro="Open to Python development, artificial intelligence, backend engineering and full stack opportunities. Have a role, project idea or collaboration in mind? Let's connect and build something meaningful."
 >
-      <div className="relative isolate">
+      <div
+    ref={contactRootRef}
+    className="relative isolate ct-root"
+    data-active={contactVisible && !reduceContactMotion}
+  >
+    <style>{contactStyles}</style>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-3/4 w-3/4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-3xl"
@@ -240,7 +390,12 @@ export default function Contact() {
         <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
           {/* Send Message */}
           <Reveal className="min-w-0">
-            <div className="card flex h-full flex-col p-5 sm:p-8">
+            <div
+    className="card flex h-full flex-col p-5 sm:p-8 ct-panel ct-message-panel"
+    onPointerMove={moveContactLight}
+    onPointerLeave={resetContactLight}
+  >
+    <ContactArtwork type="message" />
               <CardHeader
                 Icon={MessageSquare}
                 tile="bg-accent/10 text-accent"
@@ -300,11 +455,11 @@ export default function Contact() {
                       aria-hidden="true"
                     />
                   </button>
-                  {contact.whatsapp && (
+                  {whatsappNumber && (
                     <button
                       type="button"
                       onClick={sendWhatsApp}
-                      className={`${softButton} px-6 py-3.5`}
+                      className={`ct-whatsapp ${softButton} px-6 py-3.5`}
                     >
                       <MessageCircle className="size-4 text-accent" aria-hidden="true" />
                       Send via WhatsApp
@@ -333,12 +488,31 @@ export default function Contact() {
 
           {/* Let's Connect */}
           <Reveal delay={0.1} className="min-w-0">
-            <div className="card flex h-full flex-col p-5 sm:p-8">
+            <div
+    className="card flex h-full flex-col p-5 sm:p-8 ct-panel ct-social-panel"
+    onPointerMove={moveContactLight}
+    onPointerLeave={resetContactLight}
+  >
+    <ContactArtwork type="network" />
               <CardHeader
                 Icon={AtSign}
                 tile="bg-blue/10 text-blue"
                 title="Let's Connect"
-                subtitle="Or reach me directly"
+
+subtitle={
+  <span>
+    <span className="block">
+      Or reach me directly
+    </span>
+    <span className="ct-availability">
+      <span
+        className="ct-availability-dot"
+        aria-hidden="true"
+      />
+      Open to opportunities
+    </span>
+  </span>
+}
               />
 
               <ul className="mt-8 space-y-3">
@@ -348,7 +522,8 @@ export default function Contact() {
                     // Mobile: value drops under the label so it gets the full width. sm+: one row.
                     <li
                       key={item.key}
-                      className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-2xl border border-line bg-bg/60 p-3 transition-colors hover:border-accent/40 sm:gap-x-4 sm:p-4 dark:bg-surface-2/50"
+                      data-channel={item.key}
+                      className="ct-channel grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-2xl border border-line bg-bg/60 p-3 transition-colors hover:border-accent/40 sm:gap-x-4 sm:p-4 dark:bg-surface-2/50"
                     >
                       <span className={`row-start-1 row-end-3 grid size-10 place-items-center rounded-xl ${item.tile}`}>
                         <Icon className="size-4.5" aria-hidden="true" />
@@ -394,7 +569,7 @@ export default function Contact() {
                   <a
                     href={profile.resumeFile}
                     download
-                    className={`group ${softButton} px-5 py-3`}
+                    className={`ct-resume group ${softButton} px-5 py-3`}
                   >
                     <Download className="size-4 text-accent transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
                     Download Resume

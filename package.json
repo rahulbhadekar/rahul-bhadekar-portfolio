@@ -18,6 +18,12 @@
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.2",
     "tailwindcss": "^4.3.3",
-    "vite": "^8.3.4"
+    "vite": "^8.3.4",
+    "wrangler": "4.170.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.0"
+    }
   }
 }

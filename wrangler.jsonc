@@ -1,0 +1,10 @@
+{
+    "name":  "portfolio",
+    "compatibility_date":  "2026-12-01",
+    "workers_dev":  true,
+    "assets":  {
+                   "directory":  "./dist",
+                   "not_found_handling":  "single-page-application"
+               },
+    "account_id":  "743b5fa358be8ba10d0439e854e3e4ce"
+}

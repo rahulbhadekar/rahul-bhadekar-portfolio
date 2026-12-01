@@ -1,3 +1,9 @@
+﻿import { BriefcaseBusiness, Layers, Award } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
+import CinematicHeroVisual from "./hero/CinematicHeroVisual.jsx";
+import NeuralCoreCard from "./hero/NeuralCoreCard.jsx";
+import AIOrchestrationCard from "./hero/AIOrchestrationCard.jsx";
 
 import { Fragment } from "react";
 
@@ -116,7 +122,7 @@ const letter = {
 // HERO CONTENT
 // ---------------------------------------------------------------------------
 
-const pillText = "JAVA • SPRING BOOT • REACT";
+const pillText = "PYTHON / GENERATIVE AI / LLMs";
 
 const certs = certifications.map((cert) => ({
   name: cert.name,
@@ -140,7 +146,7 @@ const caption =
   "mt-2 block font-mono text-[11px] tracking-[0.14em] text-muted uppercase whitespace-nowrap";
 
 const RING =
-  "conic-gradient(from 0deg, var(--c-accent), var(--c-blue), var(--c-coral), var(--c-accent))";
+  "conic-gradient(from 0deg, var(--c-accent), var(--c-blue), var(--c-violet), var(--c-accent))";
 
 
 // ---------------------------------------------------------------------------
@@ -169,6 +175,38 @@ function Backdrop() {
 // INTRO SECTION
 // ---------------------------------------------------------------------------
 
+function HighlightCounter({ value, color }) {
+  const reduced = useReducedMotion();
+  const [number, setNumber] = useState(0);
+  useEffect(() => {
+    if (reduced) return;
+    let frame;
+    let start;
+    function update(time) {
+      if (start === undefined) start = time;
+      const progress = Math.min(
+        (time - start) / 1000,
+        1
+      );
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setNumber(Math.floor(value * eased));
+      if (progress < 1) {
+        frame = requestAnimationFrame(update);
+      }
+    }
+    frame = requestAnimationFrame(update);
+    return () => cancelAnimationFrame(frame);
+  }, [value, reduced]);
+  return (
+    <span
+      className="block font-display text-3xl font-bold leading-none tabular-nums sm:text-4xl"
+      style={{ color }}
+      aria-label={String(value)}
+    >
+      {String(reduced ? value : number).padStart(2, "0")}
+    </span>
+  );
+}
 function Intro() {
   const words = profile.name.split(" ");
 
@@ -338,67 +376,98 @@ function Intro() {
       </m.div>
 
 
-      {/* Profile Highlights */}
-
-      <m.ul
+      {/* Premium Compact Highlights */}
+      <m.div
         variants={rise}
-        aria-label="Professional highlights"
-        className="hero-highlights mt-8 grid grid-cols-2 items-start gap-x-4 gap-y-5 border-t border-line pt-6 sm:mt-10 sm:flex sm:flex-wrap sm:items-end sm:gap-x-10 sm:pt-7"
+        className="mt-8 border-t border-line pt-6"
       >
-
-        {stats.map(({ value, short, label }) => (
-          <li key={label}>
-            <span className="block h-9 font-display text-4xl leading-none font-bold tracking-tight text-ink">
-              {value}
+        <div className="grid grid-cols-3 divide-x divide-line">
+          {[
+            {
+              value: experience.length,
+              title: "Internships",
+              description: "Industry experience",
+              Icon: BriefcaseBusiness,
+              color: "var(--c-accent)",
+            },
+            {
+              value: projects.length,
+              title: "Projects",
+              description: "Featured work",
+              Icon: Layers,
+              color: "var(--c-violet)",
+            },
+            {
+              value: certifications.length,
+              title: "Certifications",
+              description: "Continuous learning",
+              Icon: Award,
+              color: "var(--c-blue)",
+            },
+          ].map((item, index) => (
+            <m.div
+              key={item.title}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: .6,
+                delay: index * .15,
+              }}
+              className="group min-w-0 px-3 first:pl-0 sm:px-6"
+            >
+              <div
+                className="mb-2 flex items-center gap-2"
+                style={{ color: item.color }}
+              >
+                <item.Icon size={17} />
+                <HighlightCounter
+                  value={item.value}
+                  color={item.color}
+                />
+              </div>
+              <p className="text-xs font-bold text-ink sm:text-sm">
+                {item.title}
+              </p>
+              <p className="mt-1 text-[9px] text-muted sm:text-[11px]">
+                {item.description}
+              </p>
+            </m.div>
+          ))}
+        </div>
+        <div className="mt-6 border-t border-line pt-4">
+          <div className="mb-3 flex items-center gap-2">
+            <span className="relative flex size-2">
+              <span className="absolute inset-0 animate-pulse-ring rounded-full bg-accent" />
+              <span className="relative size-2 rounded-full bg-accent" />
             </span>
-
-            <span aria-hidden="true" className={caption}>
-              {short}
+            <span className="font-mono text-[10px] tracking-widest text-muted">
+              CURRENT LEARNING FOCUS
             </span>
-
-            <span className="sr-only">
-              {label}
-            </span>
-          </li>
-        ))}
-
-
-        {/* Courses and learning badges */}
-
-        {certs.length > 0 && (
-          <li className="hero-certifications col-span-2 sm:col-span-1">
-            <span className="flex flex-wrap items-center gap-1.5">
-
-              {certs.map(({ name, code }) => (
-                <span
-                  key={name}
-                  title={name}
-                  className="inline-flex items-center gap-1 rounded-md border border-line bg-surface/60 px-1.5 py-0.5 font-mono text-[11px] font-medium whitespace-nowrap text-ink sm:px-2 sm:py-1 sm:text-xs"
-                >
-                  <BadgeCheck
-                    className="size-3.5 shrink-0 text-accent"
-                    aria-hidden="true"
-                  />
-
-                  <span aria-hidden="true">
-                    {code}
-                  </span>
-
-                  <span className="sr-only">
-                    {name}
-                  </span>
-                </span>
-              ))}
-
-            </span>
-
-            <span className={caption}>
-              Courses & Learning
-            </span>
-          </li>
-        )}
-
-      </m.ul>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              "Python",
+              "AI & Machine Learning",
+              "Generative AI",
+              "LLM Engineering",
+            ].map((topic, index) => (
+              <m.span
+                key={topic}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: .4,
+                  delay: .4 + index * .12,
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface/70 px-3 py-2 text-[11px] font-medium text-ink transition-all duration-300 hover:border-accent/60 hover:bg-accent-soft/40 motion-safe:hover:-translate-y-0.5"
+              >
+                <BadgeCheck size={14} className="shrink-0 text-accent" />
+                {topic}
+              </m.span>
+            ))}
+          </div>
+        </div>
+      </m.div>
 
     </m.div>
   );
@@ -722,7 +791,7 @@ function Visual() {
             ${photo720} 720w
           `}
           sizes="(min-width: 1280px) 280px, (min-width: 1024px) 24vw, (min-width: 768px) 308px, (min-width: 640px) 224px, (min-width: 392px) 198px, calc(56vw - 22px)"
-          alt="Rahul Bhadekar - Software Developer"
+          alt="Rahul Bhadekar - AI Engineer"
           width={720}
           height={1080}
           fetchPriority="high"
@@ -732,24 +801,28 @@ function Visual() {
       </div>
 
 
-      {/* Floating Java Card */}
+      {/* Floating Neural Intelligence Card */}
 
       <Float
         delay={0.6}
-        className="absolute top-0 left-0 hidden md:block"
+        className="absolute top-0 left-0 z-10 hidden md:block"
       >
-        <JavaCard className="w-75 text-[10px] lg:w-72 lg:text-[9.5px] xl:w-82 xl:text-[11px]" />
+        <div className="w-52 lg:w-52 xl:w-60">
+          <NeuralCoreCard />
+        </div>
       </Float>
 
 
-      {/* Floating Spring Boot Card */}
+      {/* Floating AI Orchestration Card */}
 
       <Float
         delay={0.8}
         offset
-        className="hero-spring-card absolute right-[1%] bottom-[2%] md:right-[-2cqw] md:bottom-[-8cqw]"
+        className="hero-spring-card absolute right-0 bottom-0 z-20 md:right-[-2cqw] md:bottom-[-4cqw]"
       >
-        <SpringBootCard className="w-44 p-3 text-[9px] sm:w-58 sm:p-4 sm:text-[10.5px] lg:w-53 lg:text-[10px] xl:w-64 xl:text-[11px]" />
+        <div className="w-48 sm:w-52 lg:w-52 xl:w-60">
+          <AIOrchestrationCard />
+        </div>
       </Float>
 
     </m.div>
@@ -800,15 +873,15 @@ export default function Hero() {
 
       <Backdrop />
 
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-10 pb-16 sm:gap-16 sm:px-8 sm:pt-14 sm:pb-20 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-10 lg:pt-12 lg:pb-24 xl:gap-16">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-10 pb-8 sm:gap-16 sm:px-8 sm:pt-14 sm:pb-10 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-10 lg:pt-12 lg:pb-12 xl:gap-16">
 
         <Intro />
 
-        <Visual />
+        <CinematicHeroVisual />
 
       </div>
 
-      <ScrollCue />
+
 
     </section>
   );

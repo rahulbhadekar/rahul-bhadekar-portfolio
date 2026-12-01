@@ -5,32 +5,36 @@
 
 /* Theme colors are CSS variables so light/dark swap in one place */
 :root {
-  --c-bg: #f5efe3;
-  --c-surface: #fbf8f1;
-  --c-surface-2: #efe7d8;
-  --c-ink: #1c1a17;
-  --c-muted: #5b554c;
-  --c-line: #e0d5c1;
-  --c-accent: #0f766e; /* teal */
-  --c-blue: #1d4ed8;
+  --c-bg: #f4f7fb;
+  --c-surface: #ffffff;
+  --c-surface-2: #e8edf5;
+  --c-ink: #0f172a;
+  --c-muted: #475569;
+  --c-line: #d5deeb;
+  --c-accent: #0e7490;
+  --c-blue: #2563eb;
   --c-amber: #b45309;
-  --c-coral: #b91c1c;
-  --c-accent-soft: #d9ece8;
+  --c-coral: #be185d;
+  --c-violet: #7c3aed;
+  --c-emerald: #047857;
+  --c-accent-soft: #e0f2fe;
   color-scheme: light;
 }
 
 .dark {
-  --c-bg: #0d0d0e;
-  --c-surface: #151517;
-  --c-surface-2: #1c1c1f;
-  --c-ink: #f3efe7;
-  --c-muted: #a1a1a6;
-  --c-line: #2a2a2e;
-  --c-accent: #2dd4bf;
+  --c-bg: #070a12;
+  --c-surface: #101624;
+  --c-surface-2: #1b263b;
+  --c-ink: #f1f5f9;
+  --c-muted: #94a3b8;
+  --c-line: #253149;
+  --c-accent: #22d3ee;
   --c-blue: #60a5fa;
   --c-amber: #fbbf24;
-  --c-coral: #f87171;
-  --c-accent-soft: #0f2a27;
+  --c-coral: #f472b6;
+  --c-violet: #a78bfa;
+  --c-emerald: #34d399;
+  --c-accent-soft: #102b38;
   color-scheme: dark;
 }
 
@@ -46,6 +50,8 @@
   --color-amber: var(--c-amber);
   --color-coral: var(--c-coral);
   --color-accent-soft: var(--c-accent-soft);
+  --color-violet: var(--c-violet);
+  --color-emerald: var(--c-emerald);
 
   --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
@@ -163,9 +169,9 @@
   mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
 }
 
-/* Teal → blue gradient text */
+/* Teal â†’ blue gradient text */
 .text-gradient {
-  background: linear-gradient(90deg, var(--c-accent), var(--c-blue));
+  background: linear-gradient(110deg, var(--c-accent), var(--c-blue), var(--c-violet));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

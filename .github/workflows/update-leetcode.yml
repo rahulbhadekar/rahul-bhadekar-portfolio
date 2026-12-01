@@ -1,0 +1,265 @@
+name: Automatic LeetCode Statistics
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: leetcode-statistics
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+      - name: Configure Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Fetch latest LeetCode statistics
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const file = "src/components/DeveloperActivity.jsx";
+          const username = "rahul_bhadekar";
+          const now = new Date();
+          const year = now.getUTCFullYear();
+          const today = now.toISOString().slice(0, 10);
+          const response = await fetch(
+            "https://leetcode.com/graphql/",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json"
+              },
+              body: JSON.stringify({
+                query: `
+                  query PortfolioActivity(
+                    $username: String!,
+                    $year: Int
+                  ) {
+                    matchedUser(username: $username) {
+                      submitStatsGlobal {
+                        acSubmissionNum {
+                          difficulty
+                          count
+                        }
+                      }
+                      userCalendar(year: $year) {
+                        totalActiveDays
+                        streak
+                        submissionCalendar
+                      }
+                    }
+                  }
+                `,
+                variables: {
+                  username,
+                  year
+                }
+              }),
+              signal: AbortSignal.timeout(20000)
+            }
+          );
+          if (!response.ok) {
+            throw new Error(
+              "LeetCode HTTP " + response.status
+            );
+          }
+          const result = await response.json();
+          if (result.errors?.length) {
+            throw new Error(
+              "LeetCode returned GraphQL errors"
+            );
+          }
+          const user = result.data?.matchedUser;
+          if (!user) {
+            throw new Error("LeetCode profile unavailable");
+          }
+          const rows =
+            user.submitStatsGlobal?.acSubmissionNum;
+          if (!Array.isArray(rows)) {
+            throw new Error("Solved statistics unavailable");
+          }
+          const counts = Object.fromEntries(
+            rows.map(row => [
+              row.difficulty,
+              row.count
+            ])
+          );
+          const solved = {
+            total: counts.All,
+            easy: counts.Easy,
+            medium: counts.Medium,
+            hard: counts.Hard,
+            asOf: today,
+            source: "leetcode"
+          };
+          if (
+            ![
+              solved.total,
+              solved.easy,
+              solved.medium,
+              solved.hard
+            ].every(n => Number.isInteger(n) && n >= 0) ||
+            solved.total !==
+              solved.easy +
+              solved.medium +
+              solved.hard
+          ) {
+            throw new Error("Invalid solved statistics");
+          }
+          // Process actual submission calendar.
+          const raw = JSON.parse(
+            user.userCalendar.submissionCalendar
+          );
+          if (
+            !raw ||
+            typeof raw !== "object" ||
+            Array.isArray(raw)
+          ) {
+            throw new Error("Invalid calendar");
+          }
+          const submissions = {};
+          for (const [timestamp, count] of Object.entries(raw)) {
+            const date = new Date(
+              Number(timestamp) * 1000
+            );
+            if (
+              !Number.isFinite(date.getTime()) ||
+              !Number.isInteger(count) ||
+              count < 0
+            ) {
+              throw new Error("Invalid submission record");
+            }
+            if (date.getUTCFullYear() !== year) {
+              continue;
+            }
+            const key = date.toISOString().slice(0, 10);
+            if (key > today) continue;
+            submissions[key] =
+              (submissions[key] || 0) + count;
+          }
+          const days = [];
+          let currentStreak = 0;
+          let maximumStreak = 0;
+          for (
+            let time = Date.UTC(year, 0, 1);
+            time < Date.UTC(year + 1, 0, 1);
+            time += 86400000
+          ) {
+            const date = new Date(time)
+              .toISOString().slice(0, 10);
+            const future = date > today;
+            const count = future
+              ? 0
+              : submissions[date] || 0;
+            currentStreak =
+              count > 0 ? currentStreak + 1 : 0;
+            maximumStreak = Math.max(
+              maximumStreak,
+              currentStreak
+            );
+            days.push({
+              date,
+              count,
+              future
+            });
+          }
+          const calendar = {
+            year,
+            activeDays: days.filter(
+              day => day.count > 0
+            ).length,
+            maxStreak: maximumStreak,
+            totalSubmissions: days.reduce(
+              (sum, day) => sum + day.count,
+              0
+            ),
+            asOf: today,
+            days
+          };
+          let source = fs.readFileSync(file, "utf8");
+          let changed = false;
+          function updateConstant(name, value) {
+            const pattern = new RegExp(
+              "^const " + name + " = (.+);\\r?$",
+              "m"
+            );
+            const match = source.match(pattern);
+            if (!match) {
+              throw new Error(name + " missing");
+            }
+            const old = JSON.parse(match[1]);
+            const same = old &&
+              Object.keys(value)
+                .filter(key => key !== "asOf")
+                .every(key =>
+                  JSON.stringify(old[key]) ===
+                  JSON.stringify(value[key])
+                );
+            if (same) {
+              console.log("UNCHANGED: " + name);
+              return;
+            }
+            source = source.replace(
+              pattern,
+              () =>
+                "const " +
+                name +
+                " = " +
+                JSON.stringify(value) +
+                ";"
+            );
+            changed = true;
+            console.log("UPDATED: " + name);
+          }
+          updateConstant(
+            "LEETCODE_SNAPSHOT",
+            solved
+          );
+          updateConstant(
+            "LEETCODE_CALENDAR",
+            calendar
+          );
+          console.table({
+            TotalSolved: solved.total,
+            Easy: solved.easy,
+            Medium: solved.medium,
+            Hard: solved.hard,
+            ActiveDays: calendar.activeDays,
+            MaximumStreak: calendar.maxStreak,
+            Submissions: calendar.totalSubmissions,
+            Date: today
+          });
+          if (process.argv.includes("--check-only")) {
+            console.log("PASS: API connection verified");
+            console.log("Local test: no source changes");
+          } else if (changed) {
+            fs.writeFileSync(file, source, "utf8");
+            console.log("PASS: Latest statistics saved");
+          } else {
+            console.log("PASS: No new changes required");
+          }
+          NODE
+      - name: Validate and publish updated statistics
+        shell: bash
+        run: |
+          FILE="src/components/DeveloperActivity.jsx"
+          if git diff --quiet -- "$FILE"; then
+            echo "Statistics unchanged."
+            exit 0
+          fi
+          npm ci
+          npm run build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FILE"
+          git commit -m "Automatically update LeetCode statistics"
+          git push

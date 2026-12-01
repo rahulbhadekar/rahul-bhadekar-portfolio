@@ -19,7 +19,7 @@ export function Reveal({ children, delay = 0, y = 24, className = "", as = "div"
   );
 }
 
-// Small pill label shown above each section heading: "● About"
+// Small pill label shown above each section heading: "â— About"
 export function Eyebrow({ children, className = "" }) {
   return (
     <p
@@ -125,7 +125,7 @@ function SectionTitle({ id, title, accent, accentClass }) {
 */
 export default function Section({ id, eyebrow, title, accent, accentClass = "text-accent", intro, aside, children, className = "" }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={`relative py-24 sm:py-32 ${className}`}>
+    <section id={id} aria-labelledby={`${id}-title`} className={`relative py-12 sm:py-16 ${className}`}>
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-3xl">
@@ -141,7 +141,7 @@ export default function Section({ id, eyebrow, title, accent, accentClass = "tex
           </div>
           {aside && <Reveal delay={0.1}>{aside}</Reveal>}
         </div>
-        <div className="mt-12 sm:mt-16">{children}</div>
+        <div className="mt-8 sm:mt-10">{children}</div>
       </div>
     </section>
   );

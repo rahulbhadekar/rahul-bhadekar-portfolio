@@ -3,3 +3,18 @@ dist
 .DS_Store
 *.local
 .env
+# CLOUDFLARE SECURITY IGNORE V1
+# Cloudflare local runtime files
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+# Generated dependencies and builds
+node_modules/
+dist/
+# Local logs
+*.log

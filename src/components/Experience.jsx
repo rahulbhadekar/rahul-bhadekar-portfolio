@@ -1,81 +1,1306 @@
 import { useId, useRef, useState } from "react";
-import { AnimatePresence, m, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
-import { Calendar, ChevronDown, ChevronsDownUp, ChevronsUpDown, MapPin } from "lucide-react";
-import { experience } from "../data/portfolio.js";
+import {
+  AnimatePresence,
+  m,
+  useReducedMotion,
+  useInView,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import {
+  Calendar,
+  ChevronDown,
+  ChevronsDownUp,
+  ChevronsUpDown,
+  MapPin,
+  ArrowUpRight,
+  Code2,
+  Sparkles,
+} from "lucide-react";
+import {
+  experience,
+  projects,
+} from "../data/portfolio.js";
+import { GithubIcon } from "./icons.jsx";
 import Section from "./Section.jsx";
-import { toneOf } from "./about/tones.js";
-
 const EASE = [0.22, 1, 0.36, 1];
+const projectRoles = {
+  rahultechnotes: {
+    role: "AI & Full Stack Developer",
+    mark: "RTN",
+    color: "#22d3ee",
+    type: "Independent Product Development",
+  },
+  hiresmart: {
+    role: "AI Application Developer",
+    mark: "HS",
+    color: "#a78bfa",
+    type: "Independent Software Development",
+  },
+};
+const projectExperience = [
+  "rahultechnotes",
+  "hiresmart",
+].flatMap(id => {
+  const project = projects.find(p => p.id === id);
+  if (!project) return [];
+  return [{
+    ...projectRoles[id],
+    company: project.title,
+    period: null,
+    points: [
+      project.description,
+      ...project.features,
+    ],
+    tech: project.tech,
+    github: project.github,
+    live: project.live,
+    kind: "project",
+  }];
+});
+const timeline = [
+  ...projectExperience,
+  ...experience.map((job, index) => ({
+    ...job,
+    mark: index === 0 ? "ON" : "IBM",
+    color: index === 0 ? "#fbbf24" : "#f472b6",
+    kind: "internship",
+    type: "Internship",
+  })),
+];
+const styles = `
+/* PREMIUM CAREER TIMELINE V1 */
+.ex-root {
+  position: relative;
+  min-width: 0;
+}
+.ex-list {
+  display: grid;
+  gap: 20px;
+}
+.ex-item {
+  position: relative;
+  min-width: 0;
+}
+.ex-card {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--c-line);
+  border-left: 3px solid var(--ex-color);
+  border-radius: 21px;
+  background:
+    linear-gradient(
+      125deg,
+      color-mix(
+        in srgb,
+        var(--ex-color) 7%,
+        var(--c-surface)
+      ),
+      color-mix(
+        in srgb,
+        var(--c-surface) 85%,
+        transparent
+      )
+    );
+  backdrop-filter: blur(12px);
+  transition:
+    transform .35s,
+    border-color .35s,
+    box-shadow .35s;
+}
+.ex-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(
+    in srgb,
+    var(--ex-color) 55%,
+    var(--c-line)
+  );
+  box-shadow: 0 20px 55px -30px
+    color-mix(
+      in srgb,
+      var(--ex-color) 30%,
+      transparent
+    );
+}
+.ex-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    400px circle at var(--mx) var(--my),
+    color-mix(
+      in srgb,
+      var(--ex-color) 13%,
+      transparent
+    ),
+    transparent 70%
+  );
+}
+.ex-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+.ex-grid {
+  position: absolute;
+  inset: 0;
+  opacity: .12;
+  background-image:
+    linear-gradient(
+      color-mix(
+        in srgb,
+        var(--ex-color) 18%,
+        transparent
+      ) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(
+        in srgb,
+        var(--ex-color) 18%,
+        transparent
+      ) 1px,
+      transparent 1px
+    );
+  background-size: 30px 30px;
+}
+.ex-glow {
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  left: -70px;
+  top: -100px;
+  border-radius: 50%;
+  background: var(--ex-color);
+  opacity: .075;
+  filter: blur(45px);
+  animation: ex-drift 10s ease-in-out infinite;
+}
+.ex-card[data-active="false"] .ex-glow {
+  animation-play-state: paused;
+}
+@keyframes ex-drift {
+  0%,100% {
+    transform: translate3d(0,0,0);
+  }
+  50% {
+    transform: translate3d(90px,40px,0);
+  }
+}
+.ex-header {
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1.7fr);
+  align-items: start;
+  gap: 28px;
+  width: 100%;
+  padding: 26px;
+  text-align: left;
+  cursor: pointer;
+}
+.ex-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.ex-brand {
+  display: grid;
+  place-items: center;
+  width: 59px;
+  height: 59px;
+  border-radius: 15px;
+  border: 1px solid color-mix(
+    in srgb,
+    var(--ex-color) 40%,
+    var(--c-line)
+  );
+  background: color-mix(
+    in srgb,
+    var(--ex-color) 10%,
+    var(--c-bg)
+  );
+  color: var(--ex-accent);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  transition:
+    transform .35s,
+    box-shadow .35s;
+}
+.ex-card:hover .ex-brand {
+  transform: translateY(-3px) rotate(-3deg);
+  box-shadow: 0 8px 25px
+    color-mix(
+      in srgb,
+      var(--ex-color) 16%,
+      transparent
+    );
+}
+.ex-company {
+  color: var(--ex-accent);
+  font-family: monospace;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.ex-period {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--c-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.ex-type {
+  color: var(--ex-accent);
+  font-family: monospace;
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.ex-role-box {
+  min-width: 0;
+  padding-right: 38px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.ex-role {
+  display: block;
+  font-size: clamp(21px, 2.3vw, 30px);
+  font-weight: 700;
+  letter-spacing: -.04em;
+  color: var(--c-ink);
+  line-height: 1.2;
+}
+.ex-point {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--c-muted);
+}
+.ex-dash {
+  width: 12px;
+  height: 2px;
+  margin-top: 11px;
+  border-radius: 8px;
+  background: var(--ex-accent);
+  flex-shrink: 0;
+}
+.ex-chevron {
+  position: absolute;
+  right: 23px;
+  top: 24px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--c-line);
+  border-radius: 50%;
+  color: var(--ex-accent);
+  background: var(--c-bg);
+  transition: transform .3s;
+}
+.ex-chevron.is-open {
+  transform: rotate(180deg);
+}
+.ex-panel {
+  overflow: hidden;
+}
+.ex-panel-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1.7fr);
+  gap: 28px;
+  padding: 0 26px 25px;
+}
+.ex-details {
+  min-width: 0;
+  grid-column: 2;
+  padding-right: 38px;
+}
+.ex-points {
+  display: grid;
+  gap: 9px;
+}
+.ex-tech-block {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--c-line);
+}
+.ex-tech-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  font-family: monospace;
+  letter-spacing: .12em;
+  color: var(--c-muted);
+}
+.ex-tech-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
+.ex-tech {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--c-line);
+  background: color-mix(
+    in srgb,
+    var(--c-bg) 82%,
+    transparent
+  );
+  color: var(--c-ink);
+  font-size: 11px;
+  font-family: monospace;
+  transition: transform .25s, border-color .25s;
+}
+.ex-tech:hover {
+  transform: translateY(-3px);
+  border-color: var(--ex-color);
+}
+.ex-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 19px;
+}
+.ex-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--c-line);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform .25s, border-color .25s;
+}
+.ex-link:hover {
+  transform: translateY(-3px);
+  border-color: var(--ex-color);
+}
+.ex-link-primary {
+  color: #081321;
+  background: var(--ex-color);
+  border-color: transparent;
+}
+.ex-toggle-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  color: var(--c-accent);
+  border-radius: 10px;
+  font-family: monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ex-header:focus-visible,
+.ex-link:focus-visible,
+.ex-toggle-all:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: -3px;
+}
+.ex-node,
+.ex-rail {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .ex-root {
+    padding-left: 54px;
+  }
+  .ex-rail {
+    display: block;
+    position: absolute;
+    left: 24px;
+    top: 40px;
+    bottom: 40px;
+    width: 2px;
+    border-radius: 3px;
+    background: var(--c-line);
+    overflow: hidden;
+  }
+  .ex-rail-progress {
+    position: absolute;
+    inset: 0;
+    transform-origin: top;
+    background: linear-gradient(
+      to bottom,
+      #22d3ee,
+      #a78bfa,
+      #fbbf24,
+      #f472b6
+    );
+  }
+  .ex-rail-signal {
+    position: absolute;
+    left: 0;
+    width: 2px;
+    height: 70px;
+    background: linear-gradient(
+      transparent,
+      white,
+      transparent
+    );
+    animation: ex-signal 6s linear infinite;
+  }
+  .ex-root[data-active="false"] .ex-rail-signal {
+    animation-play-state: paused;
+  }
+  .ex-node {
+    position: absolute;
+    display: block;
+    left: -36px;
+    top: 34px;
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--c-bg);
+    border-radius: 50%;
+    background: var(--ex-color);
+    box-shadow: 0 0 14px var(--ex-color);
+  }
+  .ex-node::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border: 1px solid var(--ex-color);
+    border-radius: 50%;
+    animation: ex-pulse 2.5s ease-out infinite;
+  }
+  .ex-item[data-active="false"] .ex-node::after {
+    animation-play-state: paused;
+  }
+}
+@keyframes ex-signal {
+  from {
+    top: -70px;
+  }
+  to {
+    top: 100%;
+  }
+}
+@keyframes ex-pulse {
+  0% {
+    transform: scale(.75);
+    opacity: .7;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+@media (max-width: 767px) {
+  .ex-header,
+  .ex-panel-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 18px;
+  }
+  .ex-panel-grid {
+    padding-top: 0;
+  }
+  .ex-details {
+    grid-column: 1;
+    padding-right: 0;
+  }
+  .ex-role-box {
+    padding-right: 0;
+  }
+  .ex-identity {
+    padding-right: 42px;
+  }
+  .ex-chevron {
+    right: 16px;
+    top: 16px;
+  }
+  .ex-card {
+    backdrop-filter: none;
+    border-radius: 16px;
+  }
+  .ex-point {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-root *,
+  .ex-root *::before,
+  .ex-root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .ex-card:hover,
+  .ex-tech:hover,
+  .ex-link:hover {
+    transform: none;
+  }
+}
+/* CAREER BRANDING V2 */
+.ex-brand {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: radial-gradient(
+    circle at 30% 25%,
+    color-mix(
+      in srgb,
+      var(--ex-color) 18%,
+      transparent
+    ),
+    var(--c-bg)
+  );
+}
+.ex-brand-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.ex-brand-svg {
+  width: 52px;
+  height: 52px;
+  color: var(--ex-accent);
+}
+.ex-brand-orbit {
+  transform-origin: 32px 32px;
+  animation: ex-brand-spin 14s linear infinite;
+}
+.ex-brand-pulse {
+  animation: ex-brand-blink 2s ease-in-out infinite;
+}
+@keyframes ex-brand-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ex-brand-blink {
+  50% {
+    opacity: .25;
+  }
+}
+.ex-card[data-active="false"] .ex-brand-svg * {
+  animation-play-state: paused;
+}
+.ex-brand::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(255,255,255,.15) 50%,
+    transparent 75%
+  );
+  transform: translateX(-130%);
+}
+.ex-card:hover .ex-brand::after {
+  animation: ex-brand-shine 1.2s ease-out;
+}
+@keyframes ex-brand-shine {
+  to {
+    transform: translateX(130%);
+  }
+}
+.ex-company {
+  font-size: 15px;
+  letter-spacing: -.025em;
+}
+.ex-tech {
+  gap: 7px;
+  padding: 7px 11px;
+  min-height: 33px;
+  border-radius: 9px;
+}
+.ex-tech-logo {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  flex-shrink: 0;
+  transition: transform .3s ease;
+}
+.ex-tech-logo[src*="django-"] {
+  background: #f8fafc;
+  padding: 2px;
+  border-radius: 3px;
+}
+.ex-tech-symbol {
+  color: var(--ex-accent);
+  flex-shrink: 0;
+}
+.ex-tech:hover .ex-tech-logo {
+  transform: scale(1.18);
+}
+.ex-chevron {
+  transition:
+    transform .35s,
+    border-color .35s,
+    background .35s,
+    box-shadow .35s;
+}
+.ex-card:hover .ex-chevron {
+  border-color: var(--ex-color);
+  background: color-mix(
+    in srgb,
+    var(--ex-color) 10%,
+    var(--c-bg)
+  );
+  box-shadow: 0 0 18px
+    color-mix(
+      in srgb,
+      var(--ex-color) 12%,
+      transparent
+    );
+}
+.ex-link {
+  min-height: 40px;
+}
+@media (max-width: 767px) {
+  .ex-brand {
+    width: 54px;
+    height: 54px;
+    border-radius: 13px;
+  }
+  .ex-brand-svg {
+    width: 43px;
+    height: 43px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-brand-svg *,
+  .ex-brand::after {
+    animation: none !important;
+  }
+  .ex-tech-logo {
+    transition: none !important;
+    transform: none !important;
+  }
+}/* FINAL CAREER POLISH V3 */
+.ex-list {
+  gap: 18px;
+}
+.ex-card {
+  border-radius: 19px;
+  border-top-color: color-mix(
+    in srgb,
+    var(--ex-color) 18%,
+    var(--c-line)
+  );
+}
+.ex-header {
+  grid-template-columns:
+    minmax(0, .9fr)
+    minmax(0, 1.8fr);
+  padding: 23px;
+  gap: 25px;
+}
+.ex-panel-grid {
+  grid-template-columns:
+    minmax(0, .9fr)
+    minmax(0, 1.8fr);
+  padding: 0 23px 23px;
+  gap: 25px;
+}
+.ex-brand {
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
+}
+.ex-brand-svg {
+  width: 46px;
+  height: 46px;
+}
+.ex-identity {
+  gap: 8px;
+}
+.ex-role-box {
+  gap: 10px;
+}
+.ex-role {
+  text-wrap: balance;
+}
+.ex-company {
+  line-height: 1.5;
+}
+.ex-point {
+  text-wrap: pretty;
+  line-height: 1.75;
+}
+.ex-glow {
+  opacity: .12;
+}
+.ex-grid {
+  mask-image: linear-gradient(
+    120deg,
+    #000,
+    transparent 85%
+  );
+}
+/* Animated glass reflection */
+.ex-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(255,255,255,.025) 40%,
+    rgba(255,255,255,.065) 50%,
+    rgba(255,255,255,.025) 60%,
+    transparent 75%
+  );
+  transform: translateX(-130%);
+}
+.ex-card:hover::after {
+  animation: ex-card-reflection 1.4s ease-out;
+}
+@keyframes ex-card-reflection {
+  to {
+    transform: translateX(130%);
+  }
+}
+/* Premium project action buttons */
+.ex-link {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ex-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255,255,255,.15) 50%,
+    transparent 70%
+  );
+  transform: translateX(-140%);
+}
+.ex-link:hover::before {
+  animation: ex-link-shine .9s ease-out;
+}
+@keyframes ex-link-shine {
+  to {
+    transform: translateX(140%);
+  }
+}
+.ex-link:hover {
+  box-shadow: 0 8px 24px
+    color-mix(
+      in srgb,
+      var(--ex-color) 12%,
+      transparent
+    );
+}
+.ex-tech:hover {
+  box-shadow: 0 6px 20px
+    color-mix(
+      in srgb,
+      var(--ex-color) 10%,
+      transparent
+    );
+}
+/* Tablet and mobile */
+@media (max-width: 767px) {
+  .ex-header,
+  .ex-panel-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 17px;
+    gap: 15px;
+  }
+  .ex-panel-grid {
+    padding-top: 0;
+  }
+  .ex-brand {
+    width: 48px;
+    height: 48px;
+  }
+  .ex-brand-svg {
+    width: 38px;
+    height: 38px;
+  }
+  .ex-role {
+    font-size: 23px;
+  }
+  .ex-list {
+    gap: 14px;
+  }
+  .ex-card {
+    border-radius: 16px;
+  }
+  .ex-tech {
+    font-size: 10px;
+    padding: 6px 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-card::after,
+  .ex-link::before {
+    animation: none !important;
+  }
+}`;
+const careerTechLogos = {"PostgreSQL":"/tech-icons/postgresql-original.svg","Django":"/tech-icons/django-plain.svg","React":"/tech-icons/react-original.svg","CSS":"/tech-icons/css3-original.svg","JavaScript":"/tech-icons/javascript-original.svg","HTML":"/tech-icons/html5-original.svg","Python":"/tech-icons/python-original.svg","React.js":"/tech-icons/react-original.svg","Java":"/tech-icons/java-original.svg","Spring Boot":"/tech-icons/spring-original.svg","HTML5":"/tech-icons/html5-original.svg","CSS3":"/tech-icons/css3-original.svg"};
 
-const isCurrent = (period = "") => /present/i.test(period);
-
-// The timeline runs through the job colours from top to bottom
-const railStops = experience.map((job) => toneOf(job.color).css);
-const railGradient = `linear-gradient(to bottom, ${(railStops.length > 1 ? railStops : [...railStops, ...railStops]).join(", ")})`;
-// Fades the rail out below the last card
-const railFade = "linear-gradient(to bottom, black 80%, transparent)";
-
+function CareerBrand({ job }) {
+  return (
+    <span className="ex-brand-art" aria-hidden="true">
+      <svg
+        viewBox="0 0 64 64"
+        fill="none"
+        className="ex-brand-svg"
+      >
+        <circle
+          cx="32" cy="32" r="27"
+          stroke="currentColor"
+          strokeOpacity=".25"
+          strokeDasharray="3 6"
+          className="ex-brand-orbit"
+        />
+        {job.mark === "RTN" ? (
+          <g
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+          >
+            <path d="M32 19Q22 12 12 17V43Q22 39 32 47Q42 39 52 43V17Q42 12 32 19Z" />
+            <path d="M32 19V47" />
+            <path d="M18 24L26 26M18 31L26 33" />
+            <path d="M38 26L46 24M38 33L46 31" />
+          </g>
+        ) : job.mark === "HS" ? (
+          <g
+            stroke="currentColor"
+            strokeWidth="2.3"
+            strokeLinecap="round"
+          >
+            <circle cx="32" cy="22" r="7" />
+            <path d="M19 44V39Q19 31 32 31Q45 31 45 39V44Z" />
+            <path d="M10 18L15 23L21 15" />
+            <path d="M44 13L48 19L53 11" />
+            <path d="M12 37H17M47 37H52" />
+          </g>
+        ) : job.mark === "ON" ? (
+          <g
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M23 20L11 32L23 44" />
+            <path d="M41 20L53 32L41 44" />
+            <path d="M36 16L28 48" />
+          </g>
+        ) : (
+          <g
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+          >
+            <path d="M7 24L32 12L57 24L32 36Z" />
+            <path d="M18 30V43Q32 53 46 43V30" />
+            <path d="M54 26V44" />
+          </g>
+        )}
+        <circle
+          cx="54" cy="10" r="3"
+          fill="currentColor"
+          className="ex-brand-pulse"
+        />
+      </svg>
+    </span>
+  );
+}
+function CareerTechnology({ tech }) {
+  const logo = careerTechLogos[tech];
+  return (
+    <li className="ex-tech">
+      {logo ? (
+        <img
+          src={logo}
+          className="ex-tech-logo"
+          alt=""
+          width="16"
+          height="16"
+          loading="lazy"
+          decoding="async"
+          onError={e => {
+            e.currentTarget.style.display = "none";
+          }}
+        />
+      ) : tech.includes("AI") ? (
+        <Sparkles
+          size={14}
+          className="ex-tech-symbol"
+          aria-hidden="true"
+        />
+      ) : (
+        <Code2
+          size={14}
+          className="ex-tech-symbol"
+          aria-hidden="true"
+        />
+      )}
+      <span>{tech}</span>
+    </li>
+  );
+}function Point({ children }) {
+  return (
+    <span className="ex-point">
+      <span
+        className="ex-dash"
+        aria-hidden="true"
+      />
+      <span>{children}</span>
+    </span>
+  );
+}
+function CareerCard({
+  job,
+  index,
+  open,
+  onToggle,
+}) {
+  const ref = useRef(null);
+  const id = useId();
+  const reduce = useReducedMotion();
+  const active = useInView(ref, {
+    once: false,
+    amount: 0.05,
+  });
+  const [lead, ...rest] = job.points || [];
+  const onMove = e => {
+    if (reduce || e.pointerType !== "mouse") {
+      return;
+    }
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty(
+      "--mx",
+      `${(e.clientX - rect.left) / rect.width * 100}%`
+    );
+    el.style.setProperty(
+      "--my",
+      `${(e.clientY - rect.top) / rect.height * 100}%`
+    );
+  };
+  const onLeave = e => {
+    e.currentTarget.style.setProperty(
+      "--mx", "50%"
+    );
+    e.currentTarget.style.setProperty(
+      "--my", "50%"
+    );
+  };
+  return (
+    <m.li
+      ref={ref}
+      className="ex-item"
+      data-active={active && !reduce}
+      style={{
+        "--ex-color": job.color,
+        "--ex-accent":
+          `color-mix(in srgb, ${job.color} 60%, var(--c-ink))`,
+      }}
+      initial={reduce ? false : {
+        opacity: 0,
+        y: 22,
+      }}
+      whileInView={{
+        opacity: 1,
+        y: 0,
+      }}
+      viewport={{
+        once: false,
+        amount: 0.1,
+      }}
+      transition={{
+        duration: .55,
+        ease: EASE,
+      }}
+    >
+      <span
+        className="ex-node"
+        aria-hidden="true"
+      />
+      <article
+        className="ex-card"
+        data-active={active && !reduce}
+        onPointerMove={onMove}
+        onPointerLeave={onLeave}
+      >
+        <div
+          className="ex-atmosphere"
+          aria-hidden="true"
+        >
+          <div className="ex-grid" />
+          <div className="ex-glow" />
+        </div>
+        <h3>
+          <button
+            id={`${id}-button`}
+            type="button"
+            className="ex-header"
+            aria-expanded={open}
+            aria-controls={`${id}-panel`}
+            onClick={onToggle}
+          >
+            <span className="ex-identity">
+              <span
+                className="ex-brand"
+                aria-hidden="true"
+              >
+                <CareerBrand job={job} /></span>
+              <span className="ex-company">
+                {job.company}
+              </span>
+              {job.period && (
+                <span className="ex-period">
+                  <Calendar size={13} />
+                  {job.period}
+                </span>
+              )}
+              {job.location && (
+                <span className="ex-period">
+                  <MapPin size={13} />
+                  {job.location}
+                </span>
+              )}
+              <span className="ex-type">
+                {job.type}
+              </span>
+            </span>
+            <span className="ex-role-box">
+              <span className="ex-type">
+                {String(index + 1).padStart(2, "0")}
+                {" / "}
+                {job.kind === "project"
+                  ? "PROJECT EXPERIENCE"
+                  : "PROFESSIONAL INTERNSHIP"}
+              </span>
+              <span className="ex-role">
+                {job.role}
+              </span>
+              {lead && (
+                <Point>{lead}</Point>
+              )}
+            </span>
+            <span
+              className={
+                `ex-chevron ${open ? "is-open" : ""}`
+              }
+              aria-hidden="true"
+            >
+              <ChevronDown size={16} />
+            </span>
+          </button>
+        </h3>
+        <AnimatePresence initial={false}>
+          {open && (
+            <m.div
+              key="panel"
+              id={`${id}-panel`}
+              role="region"
+              aria-labelledby={`${id}-button`}
+              className="ex-panel"
+              initial={{
+                height: 0,
+                opacity: 0,
+              }}
+              animate={{
+                height: "auto",
+                opacity: 1,
+              }}
+              exit={{
+                height: 0,
+                opacity: 0,
+              }}
+              transition={{
+                duration: reduce ? 0 : .4,
+                ease: EASE,
+              }}
+            >
+              <div className="ex-panel-grid">
+                <div className="ex-details">
+                  <ul className="ex-points">
+                    {rest.map((point, i) => (
+                      <li key={i}>
+                        <Point>{point}</Point>
+                      </li>
+                    ))}
+                  </ul>
+                  {!!job.tech?.length && (
+                    <div className="ex-tech-block">
+                      <div className="ex-tech-title">
+                        <Code2 size={14} />
+                        TECHNOLOGIES
+                      </div>
+                      <ul className="ex-tech-list">
+                        {job.tech.map(tech => (
+                          <CareerTechnology key={tech} tech={tech} />
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {(job.github || job.live) && (
+                    <div className="ex-links">
+                      {job.live && (
+                        <a
+                          href={job.live}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ex-link ex-link-primary"
+                        >
+                          Live Demo
+                          <ArrowUpRight size={14} />
+                        </a>
+                      )}
+                      {job.github && (
+                        <a
+                          href={job.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ex-link"
+                        >
+                          <GithubIcon className="size-4" />
+                          Source Code
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </m.div>
+          )}
+        </AnimatePresence>
+      </article>
+    </m.li>
+  );
+}
 export default function Experience() {
-  // Indexes of the open cards; the most recent job starts open
-  const [open, setOpen] = useState(() => new Set(experience.length > 0 ? [0] : []));
-  const allOpen = experience.length > 0 && open.size === experience.length;
-
-  const toggle = (i) =>
-    setOpen((prev) => {
-      const next = new Set(prev);
-      if (next.has(i)) next.delete(i);
-      else next.add(i);
+  const ref = useRef(null);
+  const reduce = useReducedMotion();
+  const active = useInView(ref, {
+    once: false,
+    amount: "some",
+  });
+  const [open, setOpen] = useState(
+    () => new Set(timeline.length ? [0] : [])
+  );
+  const allOpen =
+    open.size === timeline.length;
+  const toggle = index => {
+    setOpen(previous => {
+      const next = new Set(previous);
+      if (next.has(index)) {
+        next.delete(index);
+      } else {
+        next.add(index);
+      }
       return next;
     });
-
-  const toggleAll = () => setOpen(allOpen ? new Set() : new Set(experience.map((_, i) => i)));
-
-  // Desktop timeline that fills as the list scrolls past the reading line
-  const listRef = useRef(null);
-  const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 60%", "end 60%"] });
-  const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 32, restDelta: 0.001 });
-  const railClip = useTransform(progress, (v) => `inset(0 0 ${(1 - Math.min(Math.max(v, 0), 1)) * 100}% 0)`);
-
-  const aside = experience.length > 1 && (
-    <button
-      type="button"
-      onClick={toggleAll}
-      className="inline-flex items-center gap-2 rounded-md py-1 font-mono text-sm text-accent transition-colors hover:text-ink"
-    >
-      {allOpen ? (
-        <ChevronsDownUp className="size-4" aria-hidden="true" />
-      ) : (
-        <ChevronsUpDown className="size-4" aria-hidden="true" />
-      )}
-      {allOpen ? "Collapse all" : "Expand all"}
-    </button>
+  };
+  const toggleAll = () => {
+    setOpen(
+      allOpen
+        ? new Set()
+        : new Set(timeline.map((_, i) => i))
+    );
+  };
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 65%", "end 65%"],
+  });
+  const progress = useSpring(
+    scrollYProgress,
+    {
+      stiffness: 150,
+      damping: 30,
+    }
   );
-
+  const scaleY = useTransform(
+    progress,
+    value => Math.max(0, Math.min(1, value))
+  );
   return (
     <Section
-  id="experience"
-  eyebrow="Internship Experience"
-  title="Where I've gained"
-  accent="experience"
-  accentClass="text-amber"
-  intro="My professional journey began with hands-on internship experiences in frontend development, where I worked on responsive web interfaces, JavaScript functionality, and practical web development projects. These experiences helped me build a strong foundation in software development."
-  aside={aside}
->
-      <div ref={listRef} className="relative lg:pl-14">
-        {experience.length > 1 && (
-          <div
-            aria-hidden="true"
-            className="absolute bottom-0 left-6.75 top-10 hidden w-0.5 rounded-full bg-line lg:block"
-            style={{ maskImage: railFade, WebkitMaskImage: railFade }}
-          >
-            <m.div className="absolute inset-0 rounded-full" style={{ background: railGradient, clipPath: railClip }} />
-          </div>
-        )}
-
-        <ol className="space-y-4 sm:space-y-5">
-          {experience.map((job, i) => (
-            <JobCard
-              key={`${job.company}-${job.period}`}
+      id="experience"
+      eyebrow="Professional & Engineering Journey"
+      title="Learning. Building."
+      accent="Evolving."
+      accentClass="text-accent"
+      intro="My journey brings together practical internship experience and independent AI-powered product development, combining frontend development, intelligent applications, backend engineering, and modern full stack technologies."
+      aside={
+        <button
+          type="button"
+          className="ex-toggle-all"
+          onClick={toggleAll}
+        >
+          {allOpen ? (
+            <ChevronsDownUp size={16} />
+          ) : (
+            <ChevronsUpDown size={16} />
+          )}
+          {allOpen
+            ? "Collapse all"
+            : "Expand all"}
+        </button>
+      }
+    >
+      <style>{styles}</style>
+      <div
+        ref={ref}
+        className="ex-root"
+        data-active={active && !reduce}
+      >
+        <div
+          className="ex-rail"
+          aria-hidden="true"
+        >
+          <m.div
+            className="ex-rail-progress"
+            style={{
+              scaleY: reduce ? 1 : scaleY,
+            }}
+          />
+          <div className="ex-rail-signal" />
+        </div>
+        <ol className="ex-list">
+          {timeline.map((job, i) => (
+            <CareerCard
+              key={job.company}
               job={job}
               index={i}
               open={open.has(i)}
@@ -85,172 +1310,5 @@ export default function Experience() {
         </ol>
       </div>
     </Section>
-  );
-}
-
-/*
-  One accordion card. The whole header is the toggle button, inside the h3 as in
-  the WAI-ARIA accordion pattern. The first highlight sits in the header, so a
-  collapsed card still says what the job was about (and cards without a role
-  title stay balanced); the other highlights and the tech chips expand below it.
-
-  From md up the card is a 2 x 2 grid: company details on the left spanning both
-  rows, role + first highlight top right, expanding panel bottom right. The h3
-  and button pass the grid through as subgrids, and because the second row is
-  1fr, a tall left column only ever stretches that row, so the panel always
-  starts right under the first highlight.
-*/
-function JobCard({ job, index, open, onToggle }) {
-  const tone = toneOf(job.color);
-  const reduce = useReducedMotion();
-  const uid = useId();
-  const buttonId = `${uid}-button`;
-  const panelId = `${uid}-panel`;
-  const techId = `${uid}-tech`;
-  const current = isCurrent(job.period);
-  const [lead, ...rest] = job.points ?? [];
-  const tech = job.tech ?? [];
-
-  return (
-    <m.li
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -60px 0px" }}
-      transition={{ duration: 0.6, ease: EASE, delay: Math.min(index, 3) * 0.05 }}
-      className="relative"
-    >
-      {/* Timeline node (desktop) */}
-      <span aria-hidden="true" className="absolute -left-14 top-7 hidden h-6 w-14 items-center justify-center lg:flex">
-        <span className="relative flex size-3">
-          {current && <span className={`absolute inset-0 animate-pulse-ring rounded-full ${tone.bg}`} />}
-          <span className={`relative size-3 rounded-full ring-4 ring-bg ${tone.bg}`} />
-        </span>
-      </span>
-
-      <article
-        className={`rounded-[1.25rem] border border-l-[3px] border-line bg-surface transition-shadow duration-500 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:grid-rows-[auto_1fr] md:gap-x-8 md:p-7 ${tone.borderL} ${
-          open ? `shadow-2xl ${tone.shadow}` : ""
-        }`}
-      >
-        {/* Explicit start lines matter: auto-placement would refuse to overlap the panel's cell */}
-        <h3 className="md:col-span-2 md:col-start-1 md:row-span-2 md:row-start-1 md:grid md:grid-cols-subgrid md:grid-rows-subgrid">
-          <button
-            id={buttonId}
-            type="button"
-            aria-expanded={open}
-            aria-controls={panelId}
-            onClick={onToggle}
-            className={`group relative flex w-full flex-col gap-y-4 rounded-[1.15rem] px-5 pt-5 text-left transition-[padding] duration-300 focus-visible:-outline-offset-4 sm:px-7 sm:pt-7 md:col-span-2 md:col-start-1 md:row-span-2 md:row-start-1 md:grid md:grid-cols-subgrid md:grid-rows-subgrid md:gap-y-0 md:rounded-lg md:p-0 md:focus-visible:outline-offset-12 ${
-              open ? "pb-3 sm:pb-3" : "pb-5 sm:pb-7"
-            }`}
-          >
-            {/* Left: company, dates, location */}
-            <span className="flex min-w-0 flex-col items-start gap-2 md:col-start-1 md:row-span-2 md:row-start-1">
-              <span className={`max-w-full pr-12 font-mono text-[15px] font-bold leading-snug wrap-break-word md:pr-0 ${tone.text}`}>
-                @{job.company}
-              </span>
-              <span className="flex items-center gap-2 text-sm text-muted">
-                <Calendar className="size-3.5 shrink-0" aria-hidden="true" />
-                {job.period}
-              </span>
-              {job.location && (
-                <span className="flex items-center gap-2 text-sm text-muted">
-                  <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-                  {job.location}
-                </span>
-              )}
-              {current && <CurrentBadge />}
-            </span>
-
-            {/* Right: role (only when known) + first highlight */}
-            <span className="flex min-w-0 flex-col gap-3 md:col-start-2 md:row-start-1 md:pr-14">
-              {job.role && (
-                <span className="font-display text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl">
-                  {job.role}
-                </span>
-              )}
-              {lead && (
-                // Read out in the panel instead, so the button's name stays short
-                <span aria-hidden="true" className="flex gap-3 text-[15px] leading-relaxed text-muted">
-                  <Dash className={tone.bg} />
-                  <span className={`min-w-0 ${open ? "" : "line-clamp-2"}`}>{lead}</span>
-                </span>
-              )}
-            </span>
-
-            {/* Chevron, pinned to the top-right corner */}
-            <span
-              aria-hidden="true"
-              className={`absolute right-4 top-4 grid size-9 place-items-center rounded-full border border-line text-muted transition-colors duration-300 group-hover:text-ink sm:right-6 sm:top-6 md:right-0 md:top-0 ${tone.groupHoverBorder}`}
-            >
-              <ChevronDown className={`size-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
-            </span>
-          </button>
-        </h3>
-
-        <AnimatePresence initial={false}>
-          {open && (
-            <m.div
-              key="panel"
-              id={panelId}
-              role="region"
-              aria-labelledby={buttonId}
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: reduce ? 0 : 0.45, ease: EASE }}
-              className="relative overflow-hidden md:col-start-2 md:row-start-2"
-            >
-              <div className="px-5 pb-6 sm:px-7 sm:pb-8 md:p-0 md:pr-14 md:pt-3">
-                <ul className="space-y-3">
-                  {lead && <li className="sr-only">{lead}</li>}
-                  {rest.map((point) => (
-                    <li key={point.slice(0, 48)} className="flex gap-3 text-[15px] leading-relaxed text-muted">
-                      <Dash className={tone.bg} />
-                      <span className="min-w-0">{point}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {tech.length > 0 && (
-                  <div className="mt-6 border-t border-dashed border-line pt-5">
-                    <p id={techId} className="font-mono text-xs uppercase tracking-wider text-muted">
-                      Technologies:
-                    </p>
-                    <ul aria-labelledby={techId} className="mt-3 flex flex-wrap gap-2">
-                      {tech.map((t) => (
-                        <li
-                          key={t}
-                          className="rounded-md border border-line bg-bg px-2.5 py-1 font-mono text-xs text-ink/85 transition-colors duration-200 hover:border-accent/50 hover:text-accent"
-                        >
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </m.div>
-          )}
-        </AnimatePresence>
-      </article>
-    </m.li>
-  );
-}
-
-// Short coloured dash used as a list bullet
-function Dash({ className }) {
-  return <span aria-hidden="true" className={`mt-2.75 h-0.5 w-3 shrink-0 rounded-full ${className}`} />;
-}
-
-function CurrentBadge() {
-  return (
-    <span className="mt-1 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/5 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
-      <span aria-hidden="true" className="relative flex size-2">
-        <span className="absolute inset-0 animate-pulse-ring rounded-full bg-accent" />
-        <span className="relative size-2 rounded-full bg-accent" />
-      </span>
-      Current
-    </span>
   );
 }

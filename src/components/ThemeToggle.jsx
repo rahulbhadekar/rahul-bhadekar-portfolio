@@ -3,7 +3,11 @@ import { AnimatePresence, m } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
 
 // Browser UI colour for each theme (same values as --c-bg in index.css)
-const THEME_COLOR = { dark: "#0D0D0E", light: "#F5EFE3" };
+// PREMIUM THEME SYNC V1
+const THEME_COLOR = {
+  dark: "#070A12",
+  light: "#F4F7FB",
+};
 
 const isDarkNow = () => document.documentElement.classList.contains("dark");
 
