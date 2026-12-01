@@ -4,6 +4,7 @@ on:
     - cron: "17 */6 * * *"
   workflow_dispatch:
 permissions:
+  actions: write
   contents: write
 concurrency:
   group: leetcode-statistics
@@ -263,3 +264,10 @@ jobs:
           git add "$FILE"
           git commit -m "Automatically update LeetCode statistics"
           git push
+      # AUTOMATIC CLOUDFLARE DEPLOYMENT V1
+      - name: Trigger production deployment
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run deploy-portfolio.yml --ref main
